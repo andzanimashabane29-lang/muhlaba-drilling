@@ -240,7 +240,24 @@ textarea { resize: vertical; }
   background: currentColor;
 }
 
-.location-tools { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: .6rem; }
-.location-tools .button { margin: 0; }
-.location-browse { min-height: 44px; padding-inline: 0; background: transparent; border: 0; color: #1d6665; text-decoration: underline; font-weight: 700; }
-.location-suggestions { max-height: 230px; overflow-y: auto; }
+#detected-location {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .35rem .8rem;
+  padding: .65rem .8rem;
+  margin-top: .55rem;
+  background: #e4f0ed;
+}
+#detected-location a, .location-remove {
+  color: #1d6665;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
+.location-remove {
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}

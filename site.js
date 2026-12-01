@@ -130,6 +130,14 @@ form?.addEventListener('input', () => {
 form?.addEventListener('submit', event => {
   event.preventDefault();
   const fields = new FormData(form);
+  const siteAddress = fields.get('location').trim();
+  const sitePin = fields.get('sitePin');
+  if (!siteAddress && !sitePin) {
+    const input = document.querySelector('#site-location');
+    input.value = '';
+    input.reportValidity();
+    return;
+  }
   const lines = [...quoteDepths].sort((a, b) => a - b).map(depth => `- ${packageOption(depth)}`);
   message.value = [
     'Hello Muhlaba Drilling,',
@@ -138,7 +146,8 @@ form?.addEventListener('submit', event => {
     ...lines,
     '',
     ...(fields.get('name').trim() ? [`Name: ${fields.get('name').trim()}`] : []),
-    `Site location: ${fields.get('location').trim()}`,
+    ...(siteAddress ? [`Site location: ${siteAddress}`] : []),
+    ...(sitePin ? [`Drilling site map pin: ${sitePin}`] : []),
     ...(fields.get('notes').trim() ? [`Notes: ${fields.get('notes').trim()}`] : [])
   ].join('\n');
   copyButton.textContent = 'Copy request';
