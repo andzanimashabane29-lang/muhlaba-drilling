@@ -239,3 +239,8 @@ textarea { resize: vertical; }
   height: 5px;
   background: currentColor;
 }
+
+.location-tools { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: .6rem; }
+.location-tools .button { margin: 0; }
+.location-browse { min-height: 44px; padding-inline: 0; background: transparent; border: 0; color: #1d6665; text-decoration: underline; font-weight: 700; }
+.location-suggestions { max-height: 230px; overflow-y: auto; }

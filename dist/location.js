@@ -23,7 +23,10 @@
   const status = document.querySelector('#location-status');
   const detect = document.querySelector('#detect-location');
   const network = document.querySelector('#detect-network');
+  const browse = document.querySelector('#browse-locations');
+  const towns = places.map(([town]) => town).sort((a, b) => a.localeCompare(b, 'en-ZA'));
   let request = 0;
+  let networkLookup;
 
   function showOptions(values) {
     options.replaceChildren();
@@ -43,6 +46,7 @@
       options.append(row);
     }
     options.hidden = !values.length;
+    browse.setAttribute('aria-expanded', String(values === towns));
   }
 
   function nearby(latitude, longitude) {
@@ -70,11 +74,22 @@
   input.addEventListener('input', () => {
     if (detect.disabled) {
       request++;
+      networkLookup?.abort();
       detect.disabled = network.disabled = false;
       status.textContent = '';
     }
     const search = input.value.trim().toLowerCase();
-    showOptions(search.length < 2 ? [] : places.filter(([town]) => town.toLowerCase().includes(search)).slice(0, 6).map(([town]) => town));
+    showOptions(search.length < 2 ? [] : towns.filter(town => town.toLowerCase().includes(search)).slice(0, 6));
+  });
+
+  browse.addEventListener('click', () => {
+    if (detect.disabled) {
+      request++;
+      networkLookup?.abort();
+      detect.disabled = network.disabled = false;
+      status.textContent = '';
+    }
+    showOptions(browse.getAttribute('aria-expanded') === 'true' ? [] : towns);
   });
 
   detect.addEventListener('click', () => {
@@ -92,28 +107,52 @@
     }, error => {
       if (!finish(id)) return;
       status.textContent = error.code === 1
-        ? 'Location permission was declined. Try an IP suggestion or type the site address.'
+        ? 'Your browser blocked device location. To use a map pin, allow Location in this site’s browser permissions, then try again. You can also suggest an area, browse towns or type the site address.'
         : 'Device location is unavailable. Try an IP suggestion or type the site address.';
     }, { enableHighAccuracy: true, maximumAge: 0, timeout: 12000 });
   });
 
+  function networkOptions(result) {
+    if (!result || result.error) return [];
+    const area = [result.city, result.region, result.country_name || result.country]
+      .find(value => typeof value === 'string' && value.trim().length > 2)?.trim();
+    const country = result.country_code || result.country;
+    const latitude = parseFloat(result.latitude);
+    const longitude = parseFloat(result.longitude);
+    return [...new Set([area, ...(country === 'ZA' ? nearby(latitude, longitude) : [])].filter(Boolean))];
+  }
+
+  async function lookupArea(endpoint, signal) {
+    const response = await fetch(endpoint, {
+      credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store',
+      signal: signal
+    });
+    if (!response.ok) throw new Error('Location provider unavailable');
+    const values = networkOptions(await response.json());
+    if (!values.length) throw new Error('No area returned');
+    return values;
+  }
+
   network.addEventListener('click', async () => {
     const id = begin('Looking up the approximate area…');
+    const controller = new AbortController();
+    networkLookup = controller;
+    const timeout = setTimeout(() => controller.abort(), 4500);
     try {
-      const response = await fetch('https://ipapi.co/json/', {
-        credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(7000)
-      });
-      if (!response.ok) throw new Error('Lookup unavailable');
-      const result = await response.json();
-      if (result.error || result.country_code !== 'ZA') throw new Error('No local area');
-      const values = [...new Set([result.city, ...nearby(result.latitude, result.longitude)].filter(Boolean))];
-      if (!values.length) throw new Error('No nearby matches');
+      const values = await Promise.any([
+        lookupArea('https://get.geojs.io/v1/ip/geo.json', controller.signal),
+        lookupArea('https://ipapi.co/json/', controller.signal)
+      ]);
       if (!finish(id)) return;
       status.textContent = 'Approximate network area. Choose a suggestion only if it matches your drilling site.';
       showOptions(values);
     } catch {
       if (!finish(id)) return;
-      status.textContent = 'An IP area suggestion is unavailable. Enter the site address, suburb or town.';
+      status.textContent = 'Your network area couldn’t be estimated. Choose a town below or enter your site address.';
+      showOptions(towns);
+    } finally {
+      clearTimeout(timeout);
+      controller.abort();
     }
   });
 })();
