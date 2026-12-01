@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en-ZA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'sha256-kB8OJYuWQ4nhq2fxugs1iNsiMPyU8TGgsdk/+OZ90zg='; connect-src https://muhlaba-owner-service.amberhydrangea4.chatgpt.site; base-uri 'none'; form-action 'none'">
+<title>Customer documents | Muhlaba Drilling</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef3ef;color:#17372f;font:16px/1.6 system-ui,sans-serif}
+header{background:#17372f;height:.55rem}main{margin:clamp(1rem,6vw,4rem) auto;width:min(40rem,calc(100% - 2rem));padding:clamp(1.25rem,5vw,2.75rem);background:#fffefa;border:1px solid #d5e0d8;box-shadow:0 .6rem 2rem #18372f0c}
+img{display:block;width:min(15rem,100%);height:auto;margin-bottom:1.6rem}h1{font:normal clamp(2rem,7vw,3rem)/1.05 Georgia,serif;margin:0 0 1rem}
+h2{margin:0 0 .4rem;font:normal 1.55rem Georgia,serif}p{margin:.5rem 0 1rem}section,form{border-top:1px solid #d5e0d8;padding:1.3rem 0 0;margin-top:1.35rem}
+button{font:inherit;font-weight:650;min-height:44px;padding:.55rem 1rem;background:#17372f;color:#fff;border:0;border-radius:.25rem;cursor:pointer}
+button:disabled{opacity:.65}input{display:block;max-width:100%;font:inherit;margin:.6rem 0 1rem}a{color:#225d59}#result{background:#edf5ee;padding:.65rem .8rem}
+</style>
+</head>
+<body><header></header><main>
+<img src="../assets/muhlaba-logo.svg" alt="Muhlaba Drilling" width="240" height="110">
+<h1 id="heading">Customer documents</h1>
+<p id="intro">Open the full link from Muhlaba Drilling to access your documents.</p>
+<section id="quote" hidden>
+<h2>Quotation PDF</h2>
+<p>Download your approved quotation and check the validity date on the PDF.</p>
+<button id="download" type="button">Download quotation PDF</button>
+</section>
+<form id="proof" hidden>
+<h2>Proof of payment</h2>
+<label for="file">Select a PDF, JPEG or PNG up to 5 MB.</label>
+<input id="file" type="file" accept=".pdf,.jpeg,.jpg,.png,application/pdf,image/jpeg,image/png" required>
+<button type="submit">Submit proof of payment</button>
+</form>
+<p id="result" role="status" hidden></p>
+<p><a href="../">Back to Muhlaba Drilling</a></p>
+</main>
+<script>
+'use strict';
+const service = 'https://muhlaba-owner-service.amberhydrangea4.chatgpt.site';
+const match = /^#(quotation|payment)\/([A-Za-z0-9_-]{43})$/.exec(location.hash);
+const heading = document.querySelector('#heading');
+const intro = document.querySelector('#intro');
+const result = document.querySelector('#result');
+const quote = document.querySelector('#quote');
+const download = document.querySelector('#download');
+const proof = document.querySelector('#proof');
+const fileInput = document.querySelector('#file');
+function status(message) {
+  result.textContent = message;
+  result.hidden = false;
+}
+async function request(path, options) {
+  const response = await fetch(service + path, { credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer', ...options });
+  if (response.ok) return response;
+  const reason = await response.json().catch(() => ({}));
+  throw Error(reason.error || 'The service could not complete the request. Please try again.');
+}
+if (match) {
+  const [, mode, token] = match;
+  heading.textContent = mode === 'quotation' ? 'Your quotation' : 'Upload proof of payment';
+  intro.textContent = mode === 'quotation' ? 'Review your quote here and return to upload proof after payment.' : 'Send your proof securely to the Muhlaba Drilling team.';
+  quote.hidden = mode !== 'quotation';
+  proof.hidden = false;
+  download.addEventListener('click', async () => {
+    download.disabled = true;
+    status('Preparing your PDF…');
+    try {
+      const response = await request('/quotation/' + token + '/pdf');
+      const filename = /filename="([A-Z0-9-]+\.pdf)"/i.exec(response.headers.get('Content-Disposition') || '')?.[1];
+      const url = URL.createObjectURL(await response.blob());
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename || 'Muhlaba-Drilling-quotation.pdf';
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      status('Your PDF is ready.');
+    } catch (error) {
+      status(error.message);
+    } finally {
+      download.disabled = false;
+    }
+  });
+  proof.addEventListener('submit', async event => {
+    event.preventDefault();
+    const file = fileInput.files[0];
+    if (!file || file.size === 0 || file.size > 5 * 1024 * 1024) {
+      status('Choose a file up to 5 MB.');
+      return;
+    }
+    const types = {pdf:'application/pdf',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png'};
+    const type = types[file.name.split('.').pop().toLowerCase()];
+    if (!type) { status('Choose a PDF, JPEG or PNG.'); return; }
+    const submit = proof.querySelector('button');
+    submit.disabled = true;
+    status('Uploading your proof…');
+    try {
+      await request('/payment/' + token, {method:'POST',headers:{'Content-Type':type},body:file});
+      proof.reset();
+      proof.hidden = true;
+      status('Proof received. Muhlaba Drilling will review it.');
+    } catch (error) {
+      status(error.message);
+    } finally {
+      submit.disabled = false;
+    }
+  });
+}
+</script>
+</body></html>
