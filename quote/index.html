@@ -8,7 +8,8 @@
 <title>Request a Quote | Muhlaba Drilling</title>
 <link rel="icon" href="../assets/muhlaba-logo.svg">
 <link rel="stylesheet" href="../style.css?v=4">
-<script defer src="../site.js?v=4"></script>
+<script defer src="../site.js?v=5"></script>
+<script defer src="../owner-intake.js?v=2"></script>
 <script defer src="../location.js?v=3"></script>
 </head>
 <body id="top">
@@ -34,7 +35,7 @@
           <label>First name <input name="firstName" autocomplete="given-name" maxlength="100" pattern=".*\S.*" required></label>
           <label>Surname <input name="surname" autocomplete="family-name" maxlength="100" pattern=".*\S.*" required></label>
           <label>Contact number <input type="tel" name="phone" autocomplete="tel" maxlength="30" placeholder="e.g. 082 123 4567" required></label>
-          <label>Email address <span>(optional)</span><input type="email" name="email" autocomplete="email" maxlength="150"></label>
+          <label>Email address <span id="quote-email-optional">(optional)</span><input type="email" name="email" autocomplete="email" maxlength="150"></label>
         </fieldset>
         <fieldset class="site-picker">
           <legend>Drilling site location</legend>
@@ -53,6 +54,18 @@
         </fieldset>
         <label>Project notes <span>(optional)</span><textarea name="notes" rows="3" maxlength="500" placeholder="Tell us about site access or preferred depth"></textarea></label>
       </div>
+      <fieldset id="owner-consent" class="site-picker" hidden>
+        <legend>Quote request</legend>
+        <label for="owner-depth">Choose a package if it isn’t already listed above</label>
+        <select id="owner-depth" name="ownerDepth">
+          <option value="">Select drilling depth</option>
+          <option value="40">40 m</option><option value="50">50 m</option>
+          <option value="60">60 m</option><option value="70">70 m</option>
+          <option value="80">80 m</option><option value="90">90 m</option><option value="100">100 m</option>
+        </select>
+        <label><input type="checkbox" name="ownerConsent" style="display:inline;width:auto"> I agree to receive this quote on WhatsApp and by email.</label>
+      </fieldset>
+      <p id="owner-intake-status" role="status"></p>
       <button type="submit" class="button primary full">Prepare quote request</button>
       <div id="quote-copy" hidden>
         <label>Prepared request<textarea id="quote-message" rows="6" readonly></textarea></label>

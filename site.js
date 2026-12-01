@@ -150,6 +150,10 @@ form?.addEventListener('submit', event => {
     input.reportValidity();
     return;
   }
+  if (window.muhlabaOwnerIntake) {
+    void window.muhlabaOwnerIntake();
+    return;
+  }
   const lines = [...quoteDepths].sort((a, b) => a - b).map(depth => `- ${packageOption(depth)}`);
   message.value = [
     'Hello Muhlaba Drilling,',
