@@ -37,7 +37,7 @@ for (const [depth, price] of (list ? packages : [])) {
     <strong>${depth} <small>m</small></strong>
     <span class="package-price">${money(price)}</span>
     <div class="package-actions">
-      <a class="button package-quote" target="_blank" rel="noopener" aria-label="Request quote for the ${depth} metre package">Request quote</a>
+      <a class="button package-quote" aria-label="Request quote for the ${depth} metre package">Request quote</a>
       <button type="button" class="button outline"></button>
     </div>
   `;
