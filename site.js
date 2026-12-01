@@ -2,6 +2,7 @@ const packages = new Map([
   [40, 24500], [50, 28500], [60, 32500], [70, 41000],
   [80, 44000], [90, 47000], [100, 54000]
 ]);
+const siteRoot = new URL('./', document.currentScript.src);
 const whatsapp = 'https://wa.me/27768687858';
 const quoteLink = message => whatsapp + '?text=' + encodeURIComponent(message);
 const packageOption = depth => `${depth} m package (listed price ${money(packages.get(depth))})`;
@@ -40,7 +41,7 @@ for (const [depth, price] of (list ? packages : [])) {
       <button type="button" class="button outline"></button>
     </div>
   `;
-  row.querySelector('a').href = `/quote/?depth=${depth}`;
+  row.querySelector('a').href = new URL(`quote/?depth=${depth}`, siteRoot).href;
   const button = row.querySelector('button');
   button.addEventListener('click', () => {
     setSelected(depth, !selected.has(depth));
