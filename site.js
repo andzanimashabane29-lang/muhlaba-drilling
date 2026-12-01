@@ -124,12 +124,24 @@ document.addEventListener('keydown', event => {
 });
 matchMedia('(max-width: 850px)').addEventListener('change', () => setMenuOpen(false));
 
-form?.addEventListener('input', () => {
+const contactNumber = form?.elements.namedItem('phone');
+
+form?.addEventListener('input', event => {
   copyPanel.hidden = true;
+  if (event.target === contactNumber) contactNumber.setCustomValidity('');
 });
 form?.addEventListener('submit', event => {
   event.preventDefault();
   const fields = new FormData(form);
+  const phone = fields.get('phone').trim();
+  const digits = phone.replace(/\D/g, '');
+  if (!/^\+?[\d\s().-]+$/.test(phone) || digits.length < 7 || digits.length > 15) {
+    contactNumber.setCustomValidity('Enter a valid contact number, such as 082 123 4567 or +27 82 123 4567.');
+    contactNumber.reportValidity();
+    return;
+  }
+  const fullName = [fields.get('firstName').trim(), fields.get('surname').trim()].join(' ');
+  const contactEmail = fields.get('email').trim();
   const siteAddress = fields.get('location').trim();
   const sitePin = fields.get('sitePin');
   if (!siteAddress && !sitePin) {
@@ -145,7 +157,9 @@ form?.addEventListener('submit', event => {
     lines.length ? 'Please quote for the following borehole package options:' : 'Please quote for borehole drilling at this site.',
     ...lines,
     '',
-    ...(fields.get('name').trim() ? [`Name: ${fields.get('name').trim()}`] : []),
+    `Full name: ${fullName}`,
+    `Contact number: ${phone}`,
+    ...(contactEmail ? [`Email: ${contactEmail}`] : []),
     ...(siteAddress ? [`Site location: ${siteAddress}`] : []),
     ...(sitePin ? [`Drilling site map pin: ${sitePin}`] : []),
     ...(fields.get('notes').trim() ? [`Notes: ${fields.get('notes').trim()}`] : [])
